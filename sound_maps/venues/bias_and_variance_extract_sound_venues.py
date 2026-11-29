@@ -161,7 +161,7 @@ def prepare_interpolation_data(sound_maps, x, y, phone_counts, layouts, seed=42,
 
             rng = np.random.default_rng(seed + n + sum(map(ord, layout)))
             #adding bias and variance
-            measured = measured - 2.5914 + rng.normal(loc=0,scale=1.8874,size=measured.shape)
+            measured = measured - 12.8096 + rng.normal(loc=0,scale=10.9314,size=measured.shape)
             # Find the grid indices occupied by microphones
             ix = np.abs(x[None, :] - positions[:, 0, None]).argmin(axis=1)
             iy = np.abs(y[None, :] - positions[:, 1, None]).argmin(axis=1)

@@ -5,5 +5,8 @@
   "pooled_sd_sigma_db": 10.9314,
   "pure_repeatability_variance_db2": 0.4131,
   "pure_repeatability_sd_db": 0.6427,
-  "recommended_random_seed": 42
+  "ss_total_db2": 86.3319,
+  "ss_within_phone_db2": 2240.1319,
+  "ss_between_phone_db2": -2153.7999,
+  "between_phone_variance_pct": -2494.79
 }

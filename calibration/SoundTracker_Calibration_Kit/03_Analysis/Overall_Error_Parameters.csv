@@ -1,2 +1,2 @@
-valid_recordings_M,overall_bias_mu_db,pooled_variance_sigma2_db2,pooled_sd_sigma_db,pure_repeatability_variance_db2,pure_repeatability_sd_db,ss_total_db2,ss_within_phone_db2,ss_between_phone_db2,between_phone_variance_pct
-210,-12.8096,119.495,10.9314,0.4131,0.6427,24974.4645,2240.1319,22734.3326,91.03
+valid_recordings_M,overall_bias_mu_db,pooled_variance_sigma2_db2,pooled_sd_sigma_db,pure_repeatability_variance_db2,pure_repeatability_sd_db,between_phone_variance_pct
+210,-12.8096,119.495,10.9314,0.4131,0.6427,91.03

@@ -267,7 +267,7 @@ def model_figure(results, model, key, count, folder):
     save(fig, folder / f"maps_{model}_{layout}_{readings}")
 
 
-F1_BACKGROUND = "#d4d4d4"     # ground outside the viewing areas on the F1 maps
+F1_BACKGROUND = "#9a9a9a"     # ground outside the viewing areas on the F1 maps
 
 
 def venue_figure(r, models, title, path, caption, phones=True, compact=False):
@@ -283,7 +283,8 @@ def venue_figure(r, models, title, path, caption, phones=True, compact=False):
         im_map = show(axes[0, j], r, r["preds"][m], MAP_CMAP, lo, hi, phones,
                       f"({next(letter)}) {label(m)}", ylabel=(j == 0))
     for j, m in enumerate(models):
-        im_err = show(axes[1, j], r, r["preds"][m] - r["truth"], ERR_CMAP, -lim, lim, phones,
+        im_err = show(axes[1, j], r, r["preds"][m] - r["truth"], ERR_CMAP, -lim, lim,
+                      phones and not compact,      # compact figures: phones on the map row only
                       f"({next(letter)}) RMSE {rmse(r, m):.2f} dB",
                       xlabel=(j == 0 or not compact), ylabel=(j == 0))
     if r["venue"] == "f1":
@@ -316,7 +317,52 @@ def selected_figures(models, readings, pareto_tag, tag):
         r = compute_case(venue, layout, readings, count, seed, models)
         venue_figure(r, models, title, FIGS / tag / f"maps_{venue}_{layout}_{count}_{readings}",
                      f"{count} phones, {layout} layout, {readings}, seed {seed}",
-                     phones=False, compact=True)
+                     phones=True, compact=True)
+
+
+def combined_selected_figure(readings="real_calibrated", pareto_tag="all_layouts", tag="reconstructed_maps"):
+    """One compact figure: the combined model at its Pareto-selected configuration at each venue.
+    Top row: predicted map (phones marked). Bottom row: error map with RMSE."""
+    import pandas as pd
+    sel = pd.read_csv(FIGS.parent / "tables" / "pareto" / f"pareto_{pareto_tag}_{readings}_combined.csv")
+    sel = sel[sel.selected].set_index("venue")
+    model = "ensemble"
+    results = []
+    for venue, title in VENUES:
+        layout, count = sel.loc[venue, "layout"], int(sel.loc[venue, "phone_count"])
+        seed = 0 if (layout == "grid" and readings == "perfect") else \
+            typical_seed(venue, layout, count, [model], readings)
+        r = compute_case(venue, layout, readings, count, seed, [model])
+        results.append((title, layout, count, seed, r))
+    widths = [np.ptp(r["x"]) / np.ptp(r["y"]) for *_, r in results]
+    with plt.rc_context({"font.size": 18, "axes.titlesize": 19, "axes.labelsize": 18,
+                         "xtick.labelsize": 16, "ytick.labelsize": 16, "legend.fontsize": 18,
+                         "text.color": "black", "axes.labelcolor": "black", "axes.titlecolor": "black",
+                         "xtick.color": "black", "ytick.color": "black"}):
+        fig, axes = plt.subplots(2, 3, figsize=(4.6 * sum(widths) / max(widths) + 4.0, 6.6),
+                                 gridspec_kw=dict(width_ratios=widths), layout="constrained")
+        fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.015, hspace=0.0)   # tight gaps
+        for j, (title, layout, count, seed, r) in enumerate(results):
+            lo, hi, lim = scales(r, [model])
+            im_map = show(axes[0, j], r, r["preds"][model], MAP_CMAP, lo, hi, True,
+                          f"({LETTERS[j]}) {title.replace(' racetrack', '')}, {count} {layout}",
+                          ylabel=(j == 0))
+            im_err = show(axes[1, j], r, r["preds"][model] - r["truth"], ERR_CMAP, -lim, lim, False,
+                          f"({LETTERS[j + 3]}) RMSE {rmse(r, model):.2f} dB", xlabel=True, ylabel=(j == 0))
+            if r["venue"] == "f1":
+                for ax in axes[:, j]:
+                    ax.set_facecolor(F1_BACKGROUND)
+            axes[0, j].tick_params(labelbottom=False)    # same x axis as the error map below it
+            for im, ax, text in [(im_map, axes[0, j], "SPL (dB)"), (im_err, axes[1, j], "Error (dB)")]:
+                cb = fig.colorbar(im, ax=ax, fraction=0.045, pad=0.012, shrink=0.9)
+                cb.ax.tick_params(labelsize=15, colors="black")
+                cb.set_label(text, fontsize=17, color="black")
+            print(f"  caption info: {title} — {count} phones, {layout}, {readings}, seed {seed}; {r['when']}")
+        phone = legend_handles("stadium")[0]     # legend in the empty corner of the F1 map
+        phone.set_label("Phones")
+        axes[0, 2].legend(handles=[phone], loc="upper right", fontsize=14, markerscale=0.8, frameon=True,
+                          framealpha=0.9, borderpad=0.3, handletextpad=0.3, borderaxespad=0.3)
+        save(fig, FIGS / tag / f"maps_combined_selected_{pareto_tag}_{readings}")
 
 
 def optimal_figures(models, tag):
@@ -346,7 +392,14 @@ def main():
                     help="only draw each venue at its Pareto-selected configuration, e.g. realistic")
     ap.add_argument("--readings", default="real_calibrated",
                     help="phone setting for --selected (real_calibrated or perfect)")
+    ap.add_argument("--pareto-tag", default="all_layouts",
+                    help="which Pareto selection --combined-selected uses: all_layouts or realistic")
+    ap.add_argument("--combined-selected", action="store_true",
+                    help="one compact figure: combined model at its Pareto selection (all layouts)")
     args = ap.parse_args()
+    if args.combined_selected:
+        combined_selected_figure(args.readings, args.pareto_tag)
+        return
     if args.selected:
         selected_figures(args.models, args.readings, args.selected, "reconstructed_maps")
         return

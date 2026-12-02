@@ -38,10 +38,11 @@ STYLE = {
     "diffusion":  ("Diffusion LMS",         "#c98500", "-",  "D", True),
     "ensemble":   ("Combined model",        "#d4508a", "-",  "v", True),
 }
-READINGS_STYLE = {"perfect": ("Perfect phones", "#2a78d6"),
-                  "real_phones": ("Real phones, uncalibrated", "#eb6834"),
-                  "real_calibrated": ("Real phones, calibrated", "#1baf7a"),
+READINGS_STYLE = {"perfect": ("Baseline phones", "#2a78d6"),
+                  "real_phones": ("Uncalibrated phones", "#eb6834"),
+                  "real_calibrated": ("Calibrated phones", "#1baf7a"),
                   "real_phones_unbiased": ("Real phones, average bias removed", "#9a9a9a")}
+SHORT_NAMES = {"diffusion": "D-LMS", "ensemble": "CM"}   # short tick labels, explained in the key
 VENUES = [("concert", "Concert"), ("stadium", "Stadium"), ("f1", "F1 racetrack")]
 LAYOUTS = [("random", "Random"), ("grid", "Grid"), ("clustered", "Clustered")]
 
@@ -162,15 +163,19 @@ def readings_figure(perfect, real, path, table_path, count=50, layout="random", 
             ax.bar(x + (i - 1) * width, vals, width * 0.92, yerr=errs, color=colour,
                    label=label, error_kw=dict(ecolor=MUTED, elinewidth=0.8, capsize=1.5))
         ax.set_xticks(x)
-        ax.set_xticklabels([STYLE[m][0] for m in models], rotation=60, ha="right", fontsize=7)
-        ax.set_title(vtitle, fontsize=10)
+        ax.set_xticklabels([SHORT_NAMES.get(m, STYLE[m][0]) for m in models], fontsize=8)
+        ax.tick_params(axis="both", labelcolor="black")
+        ax.set_title(vtitle, fontsize=10, color="black")
         ax.grid(axis="y", color=GRID, linewidth=0.8)
         ax.set_axisbelow(True)
-    axes[0].set_ylabel(f"RMSE (dB), {count} {layout} phones")
+    axes[0].set_ylabel(f"RMSE (dB), {count} {layout} phones", color="black")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=8.5,
-               bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+               bbox_to_anchor=(0.5, 1.0), labelcolor="black")
+    used = [f"{SHORT_NAMES[m]}: {STYLE[m][0]}" for m in models if m in SHORT_NAMES]
+    if used:
+        fig.text(0.5, 0.905, "     ".join(used), ha="center", va="top", fontsize=8, color="black")
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
     for ext in ("pdf", "png"):
         fig.savefig(path.with_suffix(f".{ext}"), dpi=300)
     plt.close(fig)
@@ -178,7 +183,7 @@ def readings_figure(perfect, real, path, table_path, count=50, layout="random", 
     # the same numbers as a LaTeX table, plus the average bias with real phones
     bias = pick(real, "bias_db")
     lines = [r"\begin{tabular}{llcccc}", r"\toprule",
-             r"Venue & Model & Perfect & Uncalibrated & " + ("Calibrated" if calibrated is not None
+             r"Venue & Model & Baseline & Uncalibrated & " + ("Calibrated" if calibrated is not None
              else "Bias removed") + r" & Uncalibrated bias \\",
              r"\midrule"]
     for venue, vtitle in VENUES:
@@ -199,7 +204,7 @@ def weights_figure(df, path):
     if e.empty:
         return
     parts = [("gp", "GPR", "#1baf7a"), ("idw", "IDW", "#2a78d6"),
-             ("diffusion", "Diffusion LMS", "#c98500")]
+             ("diffusion", "D-LMS", "#c98500")]
     for key, _, _ in parts:
         e[key] = e.settings.str.extract(rf"w_{key}=([\d.]+)").astype(float)
     w = e.groupby(["venue", "layout"])[[k for k, _, _ in parts]].mean()
@@ -218,12 +223,13 @@ def weights_figure(df, path):
             bottom += vals
         ax.set_xticks(range(len(layouts)))
         ax.set_xticklabels([t for _, t in LAYOUTS])
-        ax.set_title(vtitle, fontsize=10)
+        ax.tick_params(axis="both", labelcolor="black")
+        ax.set_title(vtitle, fontsize=10, color="black")
         ax.set_ylim(0, 1)
-    axes[0].set_ylabel("Average blend weight")
+    axes[0].set_ylabel("Average blend weight", color="black")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=8.5,
-               bbox_to_anchor=(0.5, 1.0))
+               bbox_to_anchor=(0.5, 1.0), labelcolor="black")
     fig.tight_layout(rect=(0, 0, 1, 0.88))
     for ext in ("pdf", "png"):
         fig.savefig(path.with_suffix(f".{ext}"), dpi=300)

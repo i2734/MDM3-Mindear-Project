@@ -139,7 +139,7 @@ def main():
     ap.add_argument("--models", nargs="+", choices=MODELS, default=DEFAULT_MODELS)
     ap.add_argument("--counts", nargs="+", type=int, default=PHONE_COUNTS)
     ap.add_argument("--layouts", nargs="+", choices=LAYOUTS, default=LAYOUTS)
-    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4],
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 42],
                     help="with perfect readings grid layouts don't depend on the seed, so only the first seed is used for grid")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()

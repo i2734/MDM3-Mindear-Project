@@ -21,6 +21,14 @@ MDM3-Mindear-Project/
 
 Every script and notebook finds the repo root by itself, so they can be run from the repo root or opened from their own folder.
 
+## Setup
+
+Python 3.10 or later with numpy, scipy, matplotlib and pandas:
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Sound maps
 
 ### `sound_maps/venues/` (current pipeline)
@@ -32,8 +40,10 @@ Every script and notebook finds the repo root by itself, so they can be run from
 | `final_race_track_map.py` | F1 race track, driven by `final_synchronised_f1.csv`. |
 | `final_single_wall.py` | Shared wall geometry and acoustic material properties. |
 | `final_extract_sound_venues.py` | Places phones and extracts their readings (perfect phones). |
-| `bias_and_variance_extract_sound_venues.py` | Same as above but adds phone measurement error, chosen with `phone_error`: `"perfect"` (none), `"real_phones"` (default: each phone gets a fixed offset taken from one of the six calibrated phones, plus 3.2 dB random noise) or `"legacy"` (the earlier −2.59 dB bias, 1.89 dB SD). |
+| `bias_and_variance_extract_sound_venues.py` | Same as above but adds phone measurement error, chosen with `phone_error` (see [Phone settings](#phone-settings)). Also holds the grid layout used in the analysis, which keeps grids symmetric in non-rectangular audience areas. |
 | `final_visualise_microphone_configurations.py` | Plots the phone layouts over a sound map. |
+| `visualise_microphone_configurations_for_report.py` | Report version of the phone layout figure (all 15 configurations for one venue). Choose the venue at the top of the file. |
+| `visualise_sound_maps_for_report.py` | Report figure of the three simulated ground-truth maps side by side (`ground_truth_combined.png`). |
 | `final_test_input_for_interpolate_venue.py` | Minimal example of preparing the inputs for an interpolation model. |
 
 Each venue's `load_sound_map()` returns `sound_maps`, `x`, `y` and `allowed_mask` (where phones can be placed).
@@ -82,18 +92,56 @@ Notebooks can be opened from anywhere inside the repo. Scripts save their figure
 
 | File | Purpose |
 |---|---|
-| `compare_models.py` | Runs the models on exactly the same phones, readings and time steps (10–250 phones; random, grid, clustered; 5 seeds) and scores them at audience points without a phone. One CSV per phone-error setting in `analysis/results/`. Already-finished rows are skipped, so a new model can be added and run on its own. |
-| `plot_comparison.py` | Figures (RMSE, under-prediction, perfect vs real phones) and LaTeX tables from those CSVs. |
+| `compare_models.py` | Runs the models on exactly the same phones, readings and time steps (10–250 phones; random, grid, clustered; 5 seeds) and scores them at audience points without a phone. One CSV per phone setting in `analysis/results/`. Already-finished rows are skipped, so a new model can be added and run on its own. |
+| `plot_comparison.py` | RMSE and under-prediction against phone count, perfect vs uncalibrated phones, and the summary tables. |
+| `plot_heatmaps.py` | RMSE and 95th-percentile under-prediction for all 15 phone configurations at each venue. |
+| `plot_pareto.py` | Pareto-optimal phone configurations (accuracy, hearing-safety risk and number of phones) and the selected configuration per venue. |
+| `plot_example_maps.py` | Reconstructed maps and error maps for each model, including each venue at its selected configuration. |
 | `diffusion_convergence.py` | Checks whether diffusion LMS needs more iterations at high phone counts. |
+
+Each script lists its options at the top of the file. The figures and tables can be redrawn from the saved CSVs without re-running any models, for example:
+
+```bash
+python3 analysis/plot_comparison.py --readings real_calibrated --models idw_db kriging_db gp_tuned diffusion --tag part2_db_comparison
+python3 analysis/plot_heatmaps.py
+python3 analysis/plot_pareto.py --readings real_calibrated                       # all layouts
+python3 analysis/plot_pareto.py --readings real_calibrated --tag realistic \
+    --allow concert=random,clustered f1=random,clustered                         # no grids at standing venues
+python3 analysis/plot_example_maps.py --selected all_layouts --readings real_calibrated
+python3 analysis/diffusion_convergence.py --plot-only
+```
+
+To re-run the models themselves (slow):
 
 ```bash
 python3 analysis/compare_models.py --readings perfect
 python3 analysis/compare_models.py --readings real_phones
-python3 analysis/plot_comparison.py --readings perfect
-python3 analysis/plot_comparison.py --readings real_phones
+python3 analysis/compare_models.py --readings real_calibrated
 ```
 
 Models compared by default: IDW and kriging (each averaging in energy and in dB), the GP with its length scale and noise level tuned by leave-one-out on the phones, diffusion LMS, and the stacked ensemble of the tuned GP, IDW (dB) and diffusion. Stadium uses every 5th time step and F1 every 20th to keep run time down. To add a model, write a `run_<name>(phone_positions, phone_levels, query_positions)` function returning `(T, M)` predictions in dB, add it to `MODELS` in `compare_models.py` and give it a line style in `STYLE` in `plot_comparison.py`.
+
+### Phone settings
+
+Set by `PHONE_ERROR` in `sound_maps/venues/bias_and_variance_extract_sound_venues.py` and chosen with `--readings`:
+
+| Setting | In the report | Meaning |
+|---|---|---|
+| `perfect` | perfect phones | true levels at the phones, no error (appendix results) |
+| `real_phones` | uncalibrated phones | each phone has a fixed offset taken from one of the six phones in the calibration experiment, plus 3.2 dB random noise on every reading |
+| `real_calibrated` | calibrated phones | the same phones and noise, with each phone's offset removed, as the app would after calibration (main results) |
+| `pooled` | not used | the calibration's pooled error model: −12.81 dB on every reading plus 10.93 dB noise |
+| `legacy` | not used | the earliest setting, −2.59 dB with 1.89 dB noise |
+
+### Results (`analysis/results/`)
+
+- `model_comparison_<setting>.csv`: the raw results that every figure and table is built from.
+- `figures/` and `tables/`, one folder per part of the analysis:
+  - `part1_model_maps`: example maps from every model (early comparison, including the energy-averaging versions).
+  - `part2_db_comparison`: the four dB models against phone count, and the diffusion LMS convergence check.
+  - `part3_ensemble`: the same with the stacked ensemble added, and its weights.
+  - `heatmaps`, `pareto`: the configuration comparison and selection.
+  - `reconstructed_maps`, `example_maps_optimal`: maps at the selected configurations.
 
 ## Calibration
 
@@ -102,4 +150,4 @@ Models compared by default: IDW and kriging (each averaging in energy and in dB)
 ## Known issues
 
 - `gp_working_final_f1.ipynb`, `gp_working_final_maps_concert.ipynb` and `gp_working_final_stadium.ipynb` import `gp_working_final_*.py` scripts that are not in the repo, so they only show saved outputs and cannot be re-run yet.
-- Cell 19 of `Ordinary_Kriging_Model_Test_Runs.ipynb` imports `Ordinary_Kriging_Model`, which no longer exists; it needs pointing at one of the three kriging files.
+- One stadium cell near the end of `Ordinary_Kriging_Model_Test_Runs.ipynb` imports `Ordinary_Kriging_Model`, which no longer exists; it needs pointing at one of the three kriging files.

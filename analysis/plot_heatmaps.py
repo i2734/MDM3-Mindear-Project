@@ -54,6 +54,8 @@ READINGS = {"real_calibrated": "calibrated real phones", "perfect": "perfect pho
 METRICS = {"rmse_db": ("RMSE (dB)", "Mean RMSE of the\nfour models (dB)"),
            "under_p95_db": ("95th-percentile under-prediction (dB)",
                             "Mean 95th-percentile\nunder-prediction (dB)")}
+COMBINED_LABEL = {"rmse_db": "RMSE of the\ncombined model (dB)",
+                  "under_p95_db": "95th-percentile under-\nprediction, combined (dB)"}
 FILE_STEM = {"rmse_db": "rmse", "under_p95_db": "under_p95"}
 
 
@@ -102,7 +104,7 @@ def colourbar(fig, axes, norm, text):
     cb.ax.tick_params(length=2)
 
 
-def summary_figure(t, cbar_label, path, vmax):
+def summary_figure(t, cbar_label, path, vmax, col="mean"):
     """All three venues side by side in one compact grid: phone counts down, and for each
     venue one column per layout (R, G, C)."""
     counts = sorted(t.index.get_level_values("phone_count").unique())
@@ -112,7 +114,7 @@ def summary_figure(t, cbar_label, path, vmax):
     fig, ax = plt.subplots(figsize=(6.3, 2.75), layout="constrained")
     xs_all = []
     for k, (venue, vtitle) in enumerate(VENUES):
-        s = t.loc[venue, "mean"].unstack("layout").loc[counts, [l for l, _ in LAYOUTS]]
+        s = t.loc[venue, col].unstack("layout").loc[counts, [l for l, _ in LAYOUTS]]
         xs = [k * block + j * CELL_W for j in range(len(LAYOUTS))]
         xs_all += xs
         draw_cells(ax, s.values, xs, list(range(len(counts))), norm)
@@ -197,6 +199,8 @@ def main():
         for readings, t in tables.items():
             write_tables(t, metric, readings)
             summary_figure(t, summary, FIGS / f"mean_{stem}_heatmaps_{readings}", vmax)
+            summary_figure(t, COMBINED_LABEL[metric], FIGS / f"combined_{stem}_heatmaps_{readings}",
+                           vmax, col=COMBINED)
             for venue, _ in VENUES:
                 detail_figure(t, venue, FIGS / f"{stem}_heatmap_{venue}_{readings}", vmax, single)
 

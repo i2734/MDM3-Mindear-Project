@@ -1,0 +1,16 @@
+seed,venue,layout,phone_count
+0,concert,random,250
+0,stadium,random,10
+0,f1,random,50
+1,concert,random,100
+1,stadium,grid,10
+1,f1,random,50
+2,concert,random,100
+2,stadium,grid,10
+2,f1,random,50
+3,concert,random,250
+3,stadium,grid,30
+3,f1,random,50
+4,concert,random,100
+4,stadium,grid,10
+4,f1,random,50

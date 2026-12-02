@@ -1,0 +1,7 @@
+venue,rule,layout,phone_count,mean_rmse_db
+concert,lowest_mean_rmse,grid,250,0.459
+concert,fewest_within_0.5dB,grid,50,0.57
+stadium,lowest_mean_rmse,grid,250,1.845
+stadium,fewest_within_0.5dB,grid,50,2.236
+f1,lowest_mean_rmse,random,100,0.975
+f1,fewest_within_0.5dB,grid,30,1.118

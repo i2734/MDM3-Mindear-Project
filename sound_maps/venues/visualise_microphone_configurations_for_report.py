@@ -2,6 +2,7 @@
 """Compare random, grid and clustered microphone placements."""
 
 import inspect
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -9,11 +10,11 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 
 # Select venue
-# import concert_map as sound_map
-# import stadium_map as sound_map
-import race_track_map as sound_map
+# import final_concert_map as sound_map
+# import final_stadium_map as sound_map
+import final_race_track_map as sound_map
 
-from extract_sound_venues import prepare_interpolation_data
+from final_extract_sound_venues import prepare_interpolation_data
 
 
 plt.rcParams.update({
@@ -53,7 +54,7 @@ else:
 def draw_venue(ax):
     params = inspect.signature(sound_map.draw_venue).parameters
 
-    if sound_map.__name__ == "concert_map":
+    if sound_map.__name__.endswith("concert_map"):
         if "treated" in params:
             sound_map.draw_venue(ax, treated=True)
         else:
@@ -71,7 +72,7 @@ def draw_venue(ax):
                     y_start + scale * (y_end - y_start),
                 )
 
-    elif sound_map.__name__ == "race_track_map":
+    elif sound_map.__name__.endswith("race_track_map"):
         kwargs = {}
 
         if "show_cars" in params:
@@ -142,11 +143,11 @@ prepared_data = prepare_interpolation_data(
 )
 
 
-if sound_map.__name__ == "concert_map":
+if sound_map.__name__.endswith("concert_map"):
     venue_name = "Concert"
     time_text = "Static sound field"
 
-elif sound_map.__name__ == "stadium_map":
+elif sound_map.__name__.endswith("stadium_map"):
     venue_name = "Stadium"
     time_text = (
         f"Simulation time: "
@@ -399,8 +400,10 @@ fig.suptitle(
 )
 
 
+# saved next to this script
 output_filename = (
-    f"{venue_name.lower()}_microphone_configurations.png"
+    Path(__file__).resolve().parent
+    / f"{venue_name.lower()}_microphone_configurations.png"
 )
 
 fig.savefig(

@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+pandas
+# optional: notebooks and the IDW test
+jupyter
+pytest

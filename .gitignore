@@ -6,3 +6,10 @@ __pycache__/
 # macOS
 .DS_Store
 __MACOSX/
+
+# Python tools
+.pytest_cache/
+
+# figures written by the report scripts in sound_maps/venues/
+sound_maps/venues/ground_truth_combined.png
+sound_maps/venues/*_microphone_configurations.png

@@ -2,16 +2,17 @@
 """Three ground-truth maps with individual colour bars and legends."""
 
 import inspect
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
-import concert_map
-import stadium_map
-import race_track_map
+import final_concert_map as concert_map
+import final_stadium_map as stadium_map
+import final_race_track_map as race_track_map
 
-OUTPUT = "ground_truth_combined.png"
+OUTPUT = Path(__file__).resolve().parent / "ground_truth_combined.png"  # saved next to this script
 STADIUM_FRAME = 60
 F1_FRAME = 80
 
@@ -59,7 +60,7 @@ def draw_venue(ax, venue):
     module = venue["module"]
     params = inspect.signature(module.draw_venue).parameters
 
-    if module.__name__ == "concert_map":
+    if module.__name__.endswith("concert_map"):
         if "treated" in params:
             module.draw_venue(ax, treated=True)
         else:
@@ -78,7 +79,7 @@ def draw_venue(ax, venue):
                     y_start + scale * (y_end - y_start),
                 )
 
-    elif module.__name__ == "race_track_map":
+    elif module.__name__.endswith("race_track_map"):
         kwargs = {}
 
         if "show_cars" in params:
@@ -94,7 +95,7 @@ def draw_venue(ax, venue):
 
 
 def get_legend(module):
-    if module.__name__ == "concert_map":
+    if module.__name__.endswith("concert_map"):
         return [
             Line2D(
                 [0], [0],
@@ -110,7 +111,7 @@ def get_legend(module):
             ),
         ]
 
-    if module.__name__ == "stadium_map":
+    if module.__name__.endswith("stadium_map"):
         return [
             Line2D(
                 [0], [0],

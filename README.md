@@ -6,17 +6,17 @@ Sound field reconstruction for the MindEar SoundTracker app: simulated venue sou
 
 ```
 MDM3-Mindear-Project/
-├── sound_maps/
-│   ├── basic/          early, simple sound fields (point sources, moving source, background noise)
-│   └── venues/         final venue simulations (concert, stadium, F1) and phone sampling
-├── models/
-│   ├── idw/            Inverse Distance Weighting
-│   ├── kriging/        Ordinary Kriging (no buffer / buffer / intensity-aware buffer)
-│   ├── gaussian_process/   Gaussian Process regression (RBF kernel)
-│   ├── diffusion_lms/  Diffusion LMS (distributed estimation across phones)
-│   └── ensemble/       Combined model: weighted blend of the tuned GP, IDW (dB) and diffusion LMS
-├── calibration/        phone calibration experiment data and processing
-└── analysis/           shared comparison of all models on the same data, results and figures
+- sound_maps/
+- - basic/          early, simple sound fields (point sources, moving source, background noise)
+- - venues/         final venue simulations (concert, stadium, F1) and phone sampling
+- models/
+- - idw/            Inverse Distance Weighting
+- - kriging/        Ordinary Kriging (no buffer / buffer / intensity-aware buffer)
+- - gaussian_process/   Gaussian Process regression (RBF kernel)
+- - diffusion_lms/  Diffusion LMS (distributed estimation across phones)
+- - ensemble/       Combined model: weighted blend of the tuned GP, IDW (dB) and diffusion LMS
+- calibration/        phone calibration experiment data and processing
+- analysis/           shared comparison of all models on the same data, results and figures
 ```
 
 
